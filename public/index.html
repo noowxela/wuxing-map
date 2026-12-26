@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<title>五行地图：吉隆坡、槟城和新山</title>
+<meta name="description" content="吉隆坡、槟城和新山的五行地图：把城市切成格子，看每一格偏金、木、水、火还是土，可以两座城并排比。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<main>
+<header>
+  <h1>五行地图</h1>
+  <div class="seg" id="city" role="group" aria-label="哪座城"><button type="button" data-c="kl" aria-pressed="true">吉隆坡</button><button type="button" data-c="pg" aria-pressed="false">槟城</button><button type="button" data-c="jb" aria-pressed="false">新山 JB</button></div>
+  <div class="seg" id="vs" role="group" aria-label="并排比较"></div>
+  <p id="find">正在读取地图…</p>
+  <form id="go" role="search"><label for="q" class="vh">搜地名</label>
+    <input id="q" type="search" placeholder="Bangsar、极乐寺…" autocomplete="off" enterkeyhint="search"><button type="button" id="loc"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>我的位置</button><ul id="hits" hidden></ul></form>
+  <div id="here" hidden><p id="hereMsg" role="status"></p><div id="byHand" hidden><button type="button" id="tap">在地图上点出我的位置</button>
+    <form id="hand"><label for="coord">或贴上坐标、Google 地图的长链接</label><span><input id="coord" type="text" inputmode="text" autocomplete="off" placeholder="3.1579, 101.7118"><button>标出来</button></span></form></div></div>
+  <div class="seg" id="grid" role="group" aria-label="格子大小"><button type="button" data-s="500" aria-pressed="true">500 米</button><button type="button" data-s="100" aria-pressed="false">100 米</button><button type="button" data-s="10" aria-pressed="false">10 米</button></div>
+  <div class="seg" id="mode" role="group" aria-label="看法">
+    <button type="button" data-i="0" aria-pressed="true">跟全城比</button><button type="button" data-i="1" aria-pressed="false">哪行最强</button><button type="button" data-i="2" aria-pressed="false">只看地表</button></div>
+  <p id="modeNote" class="small"></p>
+</header>
+<section id="stage" aria-label="五行地图">
+  <canvas id="map" tabindex="0" role="img" aria-label="吉隆坡五行地图。点格子看说明，方向键移动选中的格子。"></canvas>
+  <canvas id="map2" tabindex="0" role="img" aria-label="新山五行地图。点格子看说明，方向键移动选中的格子。" hidden></canvas>
+  <div id="chips" role="group" aria-label="只看一行"></div>
+  <div id="zoom"><button type="button" data-z="1.6" aria-label="放大">+</button><button type="button" data-z=".625" aria-label="缩小">−</button></div>
+  <div class="seg" id="lay" role="group" aria-label="拆开看"><button type="button" data-l="flat" aria-pressed="true">叠合</button><button type="button" data-l="stack" aria-pressed="false">错开</button><button type="button" data-l="tile" aria-pressed="false">平铺</button></div>
+</section>
+<article id="info" aria-live="polite"></article>
+</main>
+<section class="band" id="towns"><h2>常去的地方偏哪一行</h2>
+  <p>以地名为中心、1 公里内的格子各占多少。点一行，地图会移过去。</p><div id="bars"></div></section>
+<section class="band" id="five"><h2>五行各看什么</h2><div id="els"></div></section>
+<section class="band" id="how"><h2>怎么算的，哪些不能信</h2><div class="cols">
+  <div><h3>规则</h3><p>方法来自 voidforall 的 <a href="https://github.com/voidforall/fengshui.skill">fengshui.skill</a>。每格有五个信号：水面 ×1.2，植被 ×1.1，建成地和空地 ×0.65，商业工业用地 ×2，零售用地 ×2.4 再加影院、剧场和夜店的数目。</p>
+  <p>「跟全城比」（槟城是「跟全岛比」，新山是「跟全县比」）把信号换成在全城格子里的排名，取排名最高的一行。「哪行最强」直接比信号大小。「只看地表」只用水面、植被和承载地，所以没有金和火。</p>
+  <p>skill 原本用 1 公里的格子，最小只准 500 米。100 米和 10 米是照同一套信号另外算的，直接用卫星的原始 10 米分类。10 米一格只有一种地面，等于把每块地直接归类。</p></div>
+  <div><h3>局限</h3><p>这是一套公开的现代取象规则，不是测出来的能量，也不能拿来断一间屋子或一个人的运势。古籍没有给现代城市逐块定五行的公式。</p>
+  <p>换个范围，「跟全城比」的结果会变，所以并排时只能用「哪行最强」和「只看地表」。槟城算的是整个槟岛，新山算的是整个县，都有大片山林或园丘，吉隆坡没有，底子本来就不同。土地覆盖是 2021 年的，之后填海的地还算成水，例如槟城 Tanjong Pinang 外面的新岛。窄河会漏掉，500 米时最明显。OSM 的商业和零售用地也没有标全。500 米的格子边缘画成手绘的样子，真正的统计单位是方格。商业和零售用地是整片画的，所以 10 米时里面的路和树也会算成金或火。「我的位置」只在你的浏览器里用，不会存下来或传出去。</p></div>
+  <div><h3>资料</h3><p>范围：吉隆坡联邦直辖区，243 平方公里；槟岛和旁边的小岛，309 平方公里，不包括威省（北海、大山脚）；新山县的陆地，1,034 平方公里，包括士姑来、依斯干达公主城和巴西古当，不包括古来和士乃。<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>（ODbL），经 <a href="https://docs.overturemaps.org/">Overture Maps</a> 2026-12-16 版取得，影院、剧场和夜店取自 Overture 地点。</p>
+  <p><a href="https://esa-worldcover.org/en/data-access">© ESA WorldCover project 2021</a> / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium。</p>
+  <p>引文：<a href="https://zh.wikisource.org/wiki/尚書/洪範">《尚书·洪范》</a>、<a href="https://zh.wikisource.org/wiki/五行大義/1">《五行大义》卷一</a>。地名用 OpenStreetMap 的英文或马来文原名。旁边的中文名来自志愿者，有些跟本地叫法不同。</p></div></div></section>
+<script src="app.js"></script></body></html>
