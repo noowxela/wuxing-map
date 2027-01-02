@@ -27,6 +27,7 @@ const CONFIG = {
   dir: 'public',
   build: null,
   viewport: { width: 1280, height: 720 },
+  freshBrowser: true,
   settle: 1000,
   scenarios: [
     {
@@ -615,11 +616,12 @@ async function main() {
   const currentDir = path.resolve(ROOT, opt('dir', CONFIG.dir));
   if (CONFIG.build && !flag('no-build') && !opt('dir')) execSync(CONFIG.build, { cwd: ROOT, stdio: 'inherit' });
   const { chromium } = loadPlaywright();
-  const browser = await chromium.launch({
+  const launchOptions = {
     headless: true,
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info'],
     ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}),
-  });
+  };
+  let browser = await chromium.launch(launchOptions);
   const servers = {};
   const terminate = async () => {
     await Promise.race([browser.close().catch(() => {}), sleep(3000)]);
@@ -696,6 +698,10 @@ async function main() {
       for (const sc of scenarios) {
         const seq = baseDir ? order : ['current'];
         for (const label of seq) {
+          if (CONFIG.freshBrowser && results.length) {
+            await browser.close();
+            browser = await chromium.launch(launchOptions);
+          }
           await startServers(sc, label);
           try { results.push(await runOne(browser, servers[label], sc, label)); }
           finally { await closeServers(); }
