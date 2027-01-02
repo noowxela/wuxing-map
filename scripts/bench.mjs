@@ -48,7 +48,13 @@ const CONFIG = {
       name: 'compare',
       path: '/',
       ready: async p => p.waitForSelector('#map', { timeout: 60000 }),
-      setup: async p => { await p.locator('#vs button').nth(1).evaluate(e => e.click()); await p.waitForTimeout(1500); },
+      setup: async p => {
+        await p.locator('#grid button[data-s="500"]').evaluate(e => e.click());
+        await p.waitForFunction(() => document.querySelector('#grid button[data-s="500"]').getAttribute('aria-pressed') === 'true');
+        await p.locator('#vs button').nth(1).evaluate(e => e.click());
+        await p.waitForFunction(() => !document.querySelector('#map2').hidden, null, { timeout: 60000 });
+        await p.waitForTimeout(1000);
+      },
       drive: async (p, h) => {
         await p.locator('#mode button').nth(1).evaluate(e => e.click());
         await h.waitFrames(p, 6);
